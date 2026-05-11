@@ -1,0 +1,58 @@
+---
+title: "rojo plugin — Manage the Studio Plugin"
+description: "Install or remove the Rojo companion plugin directly into Roblox Studio's plugins folder using the CLI, without the Roblox marketplace."
+---
+
+`rojo plugin` manages the Roblox Studio companion plugin that Rojo bundles inside its binary. Use it to install or remove the plugin from Studio's local plugins folder without visiting the Roblox Creator Marketplace.
+
+## Synopsis
+
+```bash
+rojo plugin <SUBCOMMAND>
+```
+
+## Subcommands
+
+### install
+
+Copies the bundled Rojo plugin to Roblox Studio's plugins folder. If a previous version is already installed there, it is overwritten.
+
+```bash
+rojo plugin install
+```
+
+The plugin is written as `RojoManagedPlugin.rbxm` in the Studio plugins directory. Rojo automatically locates the correct path for your operating system.
+
+<Note>
+  Restart Roblox Studio after running `rojo plugin install` for the plugin to appear in the Plugins toolbar.
+</Note>
+
+### uninstall
+
+Removes `RojoManagedPlugin.rbxm` from Roblox Studio's plugins folder. If the file is not present, the command exits silently without error.
+
+```bash
+rojo plugin uninstall
+```
+
+<Note>
+  Restart Roblox Studio after uninstalling for the plugin to disappear from the Plugins toolbar.
+</Note>
+
+## Global flags
+
+<ParamField query="--verbose / -v" type="boolean">
+  Increase log verbosity. Pass multiple times (e.g. `-vv`) for more detail.
+</ParamField>
+
+<ParamField query="--color" type="string" default="auto">
+  Control color output. Accepted values are `auto`, `always`, and `never`.
+</ParamField>
+
+## When to use this command
+
+`rojo plugin install` is most useful when you want to guarantee that the Studio plugin version matches your Rojo binary version exactly — for example, during development of Rojo itself or when testing a pre-release build. For day-to-day use, installing from the Roblox Creator Marketplace is usually more convenient because marketplace updates arrive automatically.
+
+<Tip>
+  Use `rojo plugin install` in CI pipelines or automated test environments where you need a specific plugin version without manual Studio interaction.
+</Tip>

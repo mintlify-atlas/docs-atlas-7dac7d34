@@ -1,0 +1,76 @@
+---
+title: "rojo init — Initialize a New Rojo Project"
+description: "Scaffold a new Rojo project on the filesystem, optionally choosing a template kind and initializing a git repository automatically."
+---
+
+`rojo init` creates the directory structure and starter files for a new Rojo project. By default it creates a place project template, runs `git init` in the target directory (if `git` is available and the path is not already inside a repository), and names the project after the directory.
+
+## Synopsis
+
+```bash
+rojo init [PATH] [OPTIONS]
+```
+
+## Arguments and flags
+
+<ParamField path="PATH" type="string">
+  Path to the directory in which to create the project. Rojo creates the directory if it does not exist. Defaults to the current directory.
+</ParamField>
+
+<ParamField query="--kind" type="string" default="place">
+  Template to use for the new project. Accepted values are `place`, `model`, and `plugin`.
+</ParamField>
+
+<ParamField query="--skip-git" type="boolean">
+  Skip automatic `git init`. By default Rojo runs `git init` in the project directory when `git` is installed and the path is not already inside an existing repository.
+</ParamField>
+
+### Global flags
+
+<ParamField query="--verbose / -v" type="boolean">
+  Increase log verbosity. Pass multiple times (e.g. `-vv`) for more detail.
+</ParamField>
+
+<ParamField query="--color" type="string" default="auto">
+  Control color output. Accepted values are `auto`, `always`, and `never`.
+</ParamField>
+
+## Templates
+
+Each `--kind` value produces a different set of starter files.
+
+| Kind     | What gets created                                                      |
+| -------- | ---------------------------------------------------------------------- |
+| `place`  | A `default.project.json` wired to a baseplate, plus a `src/` folder.  |
+| `model`  | A minimal `default.project.json` for a library or model asset.        |
+| `plugin` | A minimal `default.project.json` configured for a Roblox Studio plugin. |
+
+<Note>
+  Rojo skips creating a file if it already exists in the target directory, so it is safe to run `rojo init` inside an existing project to add missing template files.
+</Note>
+
+## Examples
+
+Initialize a place project in the current directory:
+
+```bash
+rojo init
+```
+
+Initialize a model project in a new subdirectory:
+
+```bash
+rojo init my-library --kind model
+```
+
+Initialize a plugin project without creating a git repository:
+
+```bash
+rojo init my-plugin --kind plugin --skip-git
+```
+
+Initialize a place project in an existing directory with no color output:
+
+```bash
+rojo init ./my-game --color never
+```

@@ -1,0 +1,54 @@
+---
+title: "rojo fmt-project — Format a Project File"
+description: "Reformat a Rojo project.json file in place using standard JSON pretty-print rules, normalizing whitespace and key ordering."
+---
+
+`rojo fmt-project` reads your `project.json` file, parses it, and writes it back with consistent JSON formatting — two-space indentation, trailing newline, and standard key ordering. Running it keeps project files readable and produces clean diffs when properties change.
+
+## Synopsis
+
+```bash
+rojo fmt-project [PROJECT]
+```
+
+## Arguments and flags
+
+<ParamField path="PROJECT" type="string">
+  Path to the project file or to a directory containing a `default.project.json`. Defaults to the current directory.
+</ParamField>
+
+### Global flags
+
+<ParamField query="--verbose / -v" type="boolean">
+  Increase log verbosity. Pass multiple times (e.g. `-vv`) for more detail.
+</ParamField>
+
+<ParamField query="--color" type="string" default="auto">
+  Control color output. Accepted values are `auto`, `always`, and `never`.
+</ParamField>
+
+## Behavior
+
+The command edits the project file **in place**. It does not produce a separate output file. The content of the project is not changed — only whitespace and formatting are normalized.
+
+<Note>
+  `rojo fmt-project` requires a valid `project.json`. If Rojo cannot locate or parse the project file, the command exits with an error and the original file is left unchanged.
+</Note>
+
+## Examples
+
+Format the project file in the current directory:
+
+```bash
+rojo fmt-project
+```
+
+Format a project file at an explicit path:
+
+```bash
+rojo fmt-project path/to/my-game.project.json
+```
+
+<Tip>
+  Add `rojo fmt-project` as a pre-commit hook or CI step to keep project files consistently formatted across your team.
+</Tip>

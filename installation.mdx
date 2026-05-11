@@ -1,0 +1,94 @@
+---
+title: "Install Rojo and the Studio Plugin"
+description: "Install the Rojo CLI binary and the companion Roblox Studio plugin to set up your development environment for filesystem-based Roblox development."
+---
+
+Rojo has two parts you need to install: the **CLI binary** that runs on your machine, and the **Roblox Studio plugin** that connects Studio to the local server. Both must be installed for live sync to work.
+
+## Install the CLI binary
+
+<Steps>
+  <Step title="Install Rokit (recommended)">
+    [Rokit](https://github.com/rojo-rbx/rokit) is the officially recommended toolchain manager for Roblox development tools. If you don't have it yet, follow the installation instructions in the Rokit repository for your operating system.
+
+    <Tip>
+      Rokit manages tool versions per project using a `rokit.toml` file, similar to how `rustup` manages Rust toolchains. It is the easiest way to keep Rojo up to date.
+    </Tip>
+  </Step>
+  <Step title="Add Rojo to your project">
+    Inside your project directory, run:
+
+    ```bash
+    rokit add rojo-rbx/rojo
+    ```
+
+    This adds Rojo to your project's `rokit.toml` and downloads the binary. Rokit will use this version for all Rojo commands run inside the project.
+
+    To install Rojo globally (available in every directory), add the `--global` flag:
+
+    ```bash
+    rokit add --global rojo-rbx/rojo
+    ```
+  </Step>
+  <Step title="Verify the installation">
+    Confirm the binary is available and check the version:
+
+    ```bash
+    rojo --version
+    ```
+
+    You should see output similar to:
+
+    ```
+    rojo 7.7.0-rc.1
+    ```
+  </Step>
+</Steps>
+
+### Downloading from GitHub releases
+
+If you prefer not to use Rokit, you can download a pre-built binary directly from the [Rojo GitHub releases page](https://github.com/rojo-rbx/rojo/releases). Download the archive for your operating system, extract it, and place the `rojo` binary somewhere on your `PATH`.
+
+<Note>
+  Managing the binary manually means you are responsible for updating it when new versions are released. Rokit handles this automatically.
+</Note>
+
+## Install the Roblox Studio plugin
+
+The Studio plugin connects Roblox Studio to the Rojo local server. You need it for live sync.
+
+<Steps>
+  <Step title="Install from the Roblox marketplace">
+    The easiest way to install the plugin is from the Roblox Creator Store. Search for **Rojo** in the toolbox inside Roblox Studio, or use the direct link from the [Rojo releases page](https://github.com/rojo-rbx/rojo/releases).
+
+    <Tip>
+      The marketplace plugin version is updated with each Rojo release. Make sure the plugin version matches your CLI version to avoid compatibility issues.
+    </Tip>
+  </Step>
+  <Step title="Install the plugin from the CLI (optional)">
+    If you need to install the version of the plugin that matches your exact Rojo binary, use the built-in `plugin install` command. It automatically locates Studio's plugins folder and installs `RojoManagedPlugin.rbxm` there:
+
+    ```bash
+    rojo plugin install
+    ```
+
+    To remove it:
+
+    ```bash
+    rojo plugin uninstall
+    ```
+
+    Restart Roblox Studio after running either command for the change to take effect.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/getting-started">
+    Create your first Rojo project and sync it to Roblox Studio.
+  </Card>
+  <Card title="Project files" icon="file-code" href="/guides/project-files">
+    Learn how to configure your project tree with `default.project.json`.
+  </Card>
+</CardGroup>

@@ -1,0 +1,140 @@
+---
+title: "How Rojo maps files to Roblox instances"
+description: "Understand how file extensions determine Roblox instance types, how init files work, and how to define custom sync rules in your project file."
+---
+
+Rojo uses a set of rules to decide which Roblox instance type to create from each file on disk. When you run `rojo serve` or `rojo build`, every file in your project's tree is matched against these rules in order, and the first match determines how the file is converted.
+
+## Default sync rules
+
+The table below lists all built-in rules. Rules are matched top-to-bottom; more specific patterns (like `*.server.lua`) appear before broader ones (like `*.lua`) to ensure they take priority.
+
+| File pattern | Roblox instance | Notes |
+|---|---|---|
+| `*.server.lua` / `*.server.luau` | `Script` (ServerScript) | Server-side scripts |
+| `*.client.lua` / `*.client.luau` | `LocalScript` (ClientScript) | Client-side scripts |
+| `*.plugin.lua` / `*.plugin.luau` | `PluginScript` | Studio plugin scripts |
+| `*.lua` / `*.luau` | `ModuleScript` | Shared modules |
+| `*.project.json` / `*.project.jsonc` | Nested project | Embeds another Rojo project |
+| `*.model.json` / `*.model.jsonc` | JSON model | Roblox instance tree encoded as JSON |
+| `*.json` (not `*.meta.json`) | `ModuleScript` | JSON parsed to a Lua table returned by `require()` |
+| `*.jsonc` (not `*.meta.jsonc`) | `ModuleScript` | Same as above with comment support |
+| `*.toml` | `ModuleScript` | TOML parsed to a Lua table returned by `require()` |
+| `*.csv` | `LocalizationTable` | Localization data |
+| `*.txt` | `StringValue` | Plain text string value |
+| `*.rbxmx` | Roblox XML model | Roblox XML model file |
+| `*.rbxm` | Roblox binary model | Roblox binary model file |
+| `*.yml` / `*.yaml` | `ModuleScript` | YAML parsed to a Lua table returned by `require()` |
+
+<Note>
+  `*.meta.json` and `*.meta.jsonc` files are reserved for Rojo metadata. They are not turned into instances. See the [meta files reference](/configuration/meta-files) for details.
+</Note>
+
+## How instance names are derived
+
+For most files, Rojo strips the full suffix defined by the rule to produce the instance name. For example, `PlayerController.server.luau` becomes a `Script` named `PlayerController`. For plain `*.lua` / `*.luau` files, only the extension is stripped: `Utils.luau` becomes a `ModuleScript` named `Utils`.
+
+## Init files and directory promotion
+
+When a directory contains a file named `init.lua`, `init.luau`, `init.server.lua`, `init.server.luau`, `init.client.lua`, `init.client.luau`, or `init.csv`, the **directory itself** becomes that instance type instead of becoming a `Folder`. All other files inside the directory become children of that instance.
+
+This is the standard pattern for scripts that also need child instances.
+
+```
+src/
+  Inventory/
+    init.lua          ← Inventory becomes a ModuleScript
+    ItemSlot.lua      ← child ModuleScript named "ItemSlot"
+    Config.lua        ← child ModuleScript named "Config"
+```
+
+```
+src/
+  GameManager/
+    init.server.lua   ← GameManager becomes a Script
+    Rounds.lua        ← child ModuleScript named "Rounds"
+```
+
+The priority order for init files (highest to lowest) is:
+
+1. `default.project.json` / `default.project.jsonc` — makes the directory a nested project
+2. `init.luau` / `init.lua` — `ModuleScript`
+3. `init.server.luau` / `init.server.lua` — `Script`
+4. `init.client.luau` / `init.client.lua` — `LocalScript`
+5. `init.csv` — `LocalizationTable`
+
+If none of these files are present, the directory becomes a `Folder`.
+
+<Tip>
+  Prefer `.luau` over `.lua` for new files. Roblox's Luau language uses `.luau` as its canonical extension, and Rojo treats both equivalently.
+</Tip>
+
+## Custom sync rules
+
+You can add entries to the `syncRules` field in your project file to handle file patterns that Rojo does not recognize by default, or to override the default behavior for a specific extension.
+
+Each rule has three fields:
+
+<ParamField path="pattern" type="string" required>
+  A glob pattern relative to the project file's directory. Matched against file paths.
+</ParamField>
+
+<ParamField path="use" type="string" required>
+  The middleware to use when the pattern matches. Must be one of the camelCase middleware names from the table below.
+</ParamField>
+
+<ParamField path="suffix" type="string">
+  The suffix to strip from the file name to produce the instance name. If omitted, only the file extension is stripped.
+</ParamField>
+
+### Available middleware names
+
+| `use` value | Produces |
+|---|---|
+| `serverScript` | `Script` (ServerScript) |
+| `clientScript` | `LocalScript` (ClientScript) |
+| `moduleScript` | `ModuleScript` |
+| `pluginScript` | `PluginScript` |
+| `project` | Nested project |
+| `jsonModel` | JSON model |
+| `json` | `StringValue` |
+| `toml` | `StringValue` |
+| `csv` | `LocalizationTable` |
+| `text` | `StringValue` |
+| `rbxmx` | Roblox XML model |
+| `rbxm` | Roblox binary model |
+| `yaml` | `StringValue` |
+| `ignore` | (ignored, no instance created) |
+
+### Example: custom rule for data files
+
+```json default.project.json
+{
+  "name": "my-game",
+  "tree": {
+    "$className": "DataModel",
+    "$path": "src"
+  },
+  "syncRules": [
+    {
+      "pattern": "*.data.json",
+      "use": "json",
+      "suffix": ".data.json"
+    },
+    {
+      "pattern": "*.spec.luau",
+      "use": "ignore"
+    }
+  ]
+}
+```
+
+In this example, `PlayerData.data.json` becomes a `StringValue` named `PlayerData`, and any `*.spec.luau` file is silently skipped.
+
+<Note>
+  Custom rules defined in `syncRules` take priority over the default rules. If a file matches a custom rule, the default rules are not checked.
+</Note>
+
+## Middleware and the `emitLegacyScripts` flag
+
+By default (`emitLegacyScripts: true`), `*.server.lua` / `*.server.luau` files produce a `Script` and `*.client.lua` / `*.client.luau` produce a `LocalScript` — the classic Roblox class types. Setting `emitLegacyScripts: false` switches to the newer behavior where both produce a `Script` instance with the `RunContext` property set to `Server` or `Client` respectively. See [Configuring your project file](/guides/project-files) for details.

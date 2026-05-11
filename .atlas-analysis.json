@@ -1,0 +1,92 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Rojo",
+  "projectDescription": "Rojo is a CLI tool that enables Roblox developers to use professional-grade software engineering tools like Git and VS Code by syncing filesystem projects to Roblox Studio in real time.",
+  "theme": "palm",
+  "primaryColor": "#e33934",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "getting-started"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/project-files",
+              "guides/file-sync-rules",
+              "guides/sync-details",
+              "guides/syncback",
+              "guides/sourcemap"
+            ]
+          },
+          {
+            "group": "Command Reference",
+            "pages": [
+              "commands/init",
+              "commands/serve",
+              "commands/build",
+              "commands/upload",
+              "commands/syncback",
+              "commands/sourcemap",
+              "commands/fmt-project"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/project-format",
+              "configuration/sync-rules",
+              "configuration/meta-files"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/changelog",
+              "reference/frequently-asked-questions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time filesystem-to-Roblox Studio live sync via rojo serve",
+    "Build Roblox place and model files (.rbxl, .rbxlx, .rbxm, .rbxmx) from the filesystem",
+    "Upload built projects directly to Roblox.com via legacy cookie or Open Cloud API",
+    "Syncback: convert existing Roblox files back into a Rojo project structure",
+    "Sourcemap generation for Lua/Luau language tooling integration",
+    "Support for multiple file types: .lua, .luau, .csv, .json, .toml, .yaml, .rbxm, .rbxmx",
+    "Project files (.project.json / .project.jsonc) for flexible instance tree configuration",
+    "Custom sync rules for mapping file patterns to Roblox instance types",
+    "Meta files (.meta.json) for attaching properties and attributes to instances",
+    "WebSocket-based real-time communication between CLI server and Studio plugin"
+  ],
+  "publicApiSurface": [
+    "rojo init [path] [--kind place|model|plugin] [--skip-git]",
+    "rojo serve [project] [--address <IP>] [--port <PORT>]",
+    "rojo build [project] [--output <FILE>] [--plugin <FILE>] [--watch]",
+    "rojo upload [project] [--cookie <COOKIE>] [--api_key <KEY>] [--universe_id <ID>] [--asset_id <ID>]",
+    "rojo syncback [project] --input <FILE> [--list] [--dry-run] [-y]",
+    "rojo sourcemap [project] [--output <FILE>] [--include-non-scripts] [--watch] [--absolute]",
+    "rojo fmt-project [project]",
+    "rojo plugin install|uninstall",
+    "GET /api/rojo",
+    "GET /api/read/<ids>",
+    "GET /api/socket/<cursor> (WebSocket)",
+    "POST /api/write",
+    "POST /api/serialize",
+    "POST /api/ref-patch",
+    "POST /api/open/<id>"
+  ]
+}

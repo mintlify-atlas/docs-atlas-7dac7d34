@@ -1,0 +1,87 @@
+---
+title: "rojo build — Build a Roblox Place or Model File"
+description: "Compile a Rojo project into a Roblox binary or XML file (.rbxl, .rbxlx, .rbxm, .rbxmx) ready for upload or local use."
+---
+
+`rojo build` reads your project file, resolves all referenced source files, and writes a single Roblox file. You can target any of the four Roblox file formats, or install the result directly into Roblox Studio's local plugins folder.
+
+## Synopsis
+
+```bash
+rojo build [PROJECT] [OPTIONS]
+```
+
+Either `--output` or `--plugin` is required. They are mutually exclusive.
+
+## Arguments and flags
+
+<ParamField path="PROJECT" type="string">
+  Path to the project file or to a directory containing a `default.project.json`. Defaults to the current directory.
+</ParamField>
+
+<ParamField query="--output, -o" type="string">
+  Path for the output file. The file extension determines the format — Rojo accepts `.rbxl`, `.rbxlx`, `.rbxm`, and `.rbxmx`. Cannot be used together with `--plugin`.
+</ParamField>
+
+<ParamField query="--plugin, -p" type="string">
+  Relative filename to install into Roblox Studio's local plugins folder. Must end in `.rbxm` or `.rbxmx`. The path must be relative, not absolute. Cannot be used together with `--output`.
+</ParamField>
+
+<ParamField query="--watch" type="boolean">
+  Rebuild automatically whenever any source file changes. Works with both `--output` and `--plugin`.
+</ParamField>
+
+### Global flags
+
+<ParamField query="--verbose / -v" type="boolean">
+  Increase log verbosity. Pass multiple times (e.g. `-vv`) for more detail.
+</ParamField>
+
+<ParamField query="--color" type="string" default="auto">
+  Control color output. Accepted values are `auto`, `always`, and `never`.
+</ParamField>
+
+## Output formats
+
+| Extension | Format      | Use for               |
+| --------- | ----------- | --------------------- |
+| `.rbxl`   | Binary place | Publishing a game    |
+| `.rbxlx`  | XML place    | Version-control-friendly place files |
+| `.rbxm`   | Binary model | Distributing assets  |
+| `.rbxmx`  | XML model    | Version-control-friendly model files |
+
+<Note>
+  `--plugin` only accepts `.rbxm` or `.rbxmx`. Use `--output` if you need to produce a place file (`.rbxl` or `.rbxlx`).
+</Note>
+
+## Examples
+
+Build a binary place file:
+
+```bash
+rojo build --output game.rbxl
+```
+
+Build an XML place file (useful for diffing in version control):
+
+```bash
+rojo build --output game.rbxlx
+```
+
+Build a binary model file:
+
+```bash
+rojo build --output MyLibrary.rbxm
+```
+
+Install as a Studio plugin and watch for changes:
+
+```bash
+rojo build --plugin MyPlugin.rbxm --watch
+```
+
+Build from an explicit project file path:
+
+```bash
+rojo build path/to/my-game.project.json --output game.rbxl
+```

@@ -1,0 +1,101 @@
+---
+title: "rojo upload — Deploy Your Project to Roblox"
+description: "Build a Rojo project and publish it directly to Roblox using the legacy cookie auth method or the Open Cloud API with an API key."
+---
+
+`rojo upload` builds your project in memory and streams the result to the Roblox API, updating a live asset without writing a file to disk first. It supports two authentication methods: the legacy `.ROBLOSECURITY` cookie and the newer Open Cloud API key.
+
+## Synopsis
+
+```bash
+rojo upload [PROJECT] [OPTIONS]
+```
+
+`--asset_id` is always required. Which other flags you need depends on your chosen auth method.
+
+## Arguments and flags
+
+<ParamField path="PROJECT" type="string">
+  Path to the project file or to a directory containing a `default.project.json`. Defaults to the current directory.
+</ParamField>
+
+<ParamField query="--asset_id" type="number" required>
+  The asset ID (place ID or model ID) to upload to.
+</ParamField>
+
+<ParamField query="--cookie" type="string">
+  Your `.ROBLOSECURITY` authentication cookie value. If omitted, Rojo attempts to find one automatically from the system (for example, from a running Roblox Studio installation). Used for legacy authentication.
+</ParamField>
+
+<ParamField query="--api_key" type="string">
+  Open Cloud API key obtained from [create.roblox.com/credentials](https://create.roblox.com/credentials). When provided, Rojo uses the Open Cloud API. Only supports uploading to a place.
+</ParamField>
+
+<ParamField query="--universe_id" type="number">
+  Universe ID of the place to update. Required when using `--api_key`.
+</ParamField>
+
+### Global flags
+
+<ParamField query="--verbose / -v" type="boolean">
+  Increase log verbosity. Pass multiple times (e.g. `-vv`) for more detail.
+</ParamField>
+
+<ParamField query="--color" type="string" default="auto">
+  Control color output. Accepted values are `auto`, `always`, and `never`.
+</ParamField>
+
+## Authentication methods
+
+<Tabs>
+  <Tab title="Open Cloud (recommended)">
+    Use an API key from [create.roblox.com/credentials](https://create.roblox.com/credentials). This method is more secure because keys can be scoped to specific universes and revoked at any time.
+
+    Required flags: `--api_key`, `--universe_id`, `--asset_id`.
+
+    ```bash
+    rojo upload \
+      --api_key <YOUR_API_KEY> \
+      --universe_id 123456789 \
+      --asset_id 987654321
+    ```
+
+    <Note>
+      Open Cloud upload only supports place files. If your project root is a model, use the legacy cookie method instead.
+    </Note>
+  </Tab>
+  <Tab title="Legacy cookie">
+    Pass your `.ROBLOSECURITY` cookie directly, or let Rojo find one automatically from your system. Rojo looks for an active Studio session on your machine.
+
+    Required flags: `--asset_id`. `--cookie` is optional when a local Studio session is running.
+
+    ```bash
+    # Let Rojo find the cookie automatically
+    rojo upload --asset_id 987654321
+
+    # Pass the cookie explicitly
+    rojo upload --cookie "_|WARNING:..." --asset_id 987654321
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Never commit or share your `.ROBLOSECURITY` cookie. It grants full access to your Roblox account. Prefer Open Cloud API keys for CI/CD pipelines.
+</Warning>
+
+## Examples
+
+Upload using Open Cloud from a specific project file:
+
+```bash
+rojo upload path/to/my-game.project.json \
+  --api_key <YOUR_API_KEY> \
+  --universe_id 123456789 \
+  --asset_id 987654321
+```
+
+Upload using a cookie found automatically by Rojo:
+
+```bash
+rojo upload --asset_id 987654321
+```
